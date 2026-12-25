@@ -66,7 +66,8 @@ export function formatIban(value: string): string {
 /**
  * Normalise a Turkish phone number to E.164 (`+905321234567`), or return
  * `null` when it is not one. Accepts the common ways people type it:
- * `0532 123 45 67`, `(0532) 123-45-67`, `+90 532 123 45 67`, `5321234567`.
+ * `0532 123 45 67`, `(0532) 123-45-67`, `+90 532 123 45 67`, `5321234567`,
+ * `+90 (0532) 123 45 67`.
  *
  * Mobile numbers start with 5 after the country code; landlines start with
  * an area code from 2 to 4; `850` is the nationwide business prefix.
@@ -78,11 +79,11 @@ export function normalizePhone(value: string): string | null {
     digits = digits.slice(3);
   } else if (digits.startsWith("0090")) {
     digits = digits.slice(4);
-  } else if (digits.length === 12 && digits.startsWith("90")) {
+  } else if (/^900?[2-9][0-9]{9}$/.test(digits)) {
     digits = digits.slice(2);
-  } else if (digits.startsWith("0")) {
-    digits = digits.slice(1);
   }
+  // The trunk zero, which many people also write after the country code.
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
   if (!/^[0-9]{10}$/.test(digits)) return null;
   if (!/^(?:[2-5]|850)/.test(digits)) return null;
   return `+90${digits}`;
