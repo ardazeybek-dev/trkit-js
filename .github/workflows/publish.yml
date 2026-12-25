@@ -4,7 +4,7 @@ name: npm publish
 # no token to store and no 2FA code to type. Runs when a release is published, or by hand.
 #
 # Set up once on npmjs.com: package > Settings > Trusted publishing > GitHub Actions,
-# user "ardazeybek-dev", repository "bordro", workflow "publish.yml", allow "npm publish".
+# user "ardazeybek-dev", repository "trkit-js", workflow "publish.yml", allow "npm publish".
 
 on:
   workflow_dispatch:
