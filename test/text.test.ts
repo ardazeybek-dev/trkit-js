@@ -33,6 +33,20 @@ describe("asciify and slugify", () => {
 });
 
 describe("compare", () => {
+  it("sorts an accented letter with its base letter", () => {
+    expect(["Hâkim", "kâr", "Habip", "kaan", "Hakan", "kar", "eda", "élan"].sort(compare)).toEqual([
+      "eda", "élan", "Habip", "Hakan", "Hâkim", "kaan", "kar", "kâr",
+    ]);
+  });
+
+  it("sorts letters stored as two characters like the others", () => {
+    const names = ["şeker", "su", "çay", "cam", "İzmir", "Iğdır"].map((name) => name.normalize("NFD"));
+    expect(names.sort(compare).map((name) => name.normalize("NFC"))).toEqual([
+      "cam", "çay", "Iğdır", "İzmir", "su", "şeker",
+    ]);
+    expect(title("i\u0307zmir")).toBe("İzmir");
+  });
+
   it("sorts in Turkish alphabet order", () => {
     expect(["şeker", "su", "çay", "cam", "ılık", "ilik", "öğle", "ok"].sort(compare)).toEqual([
       "cam", "çay", "ılık", "ilik", "ok", "öğle", "su", "şeker",
