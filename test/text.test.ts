@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asciify, compare, lower, slugify, title, upper } from "../src/index.js";
+import { asciify, compare, lower, searchKey, slugify, title, upper } from "../src/index.js";
 
 describe("case", () => {
   it("handles dotted and dotless i", () => {
@@ -40,5 +40,34 @@ describe("compare", () => {
   });
   it("ignores case first", () => {
     expect(["b", "A", "a", "Ç"].sort(compare)).toEqual(["A", "a", "b", "Ç"]);
+  });
+});
+
+describe("searchKey", () => {
+  it.each([
+    ["SIVI SABUN", "sivi sabun"],
+    ["sıvı sabun", "sivi sabun"],
+    ["  Sivi\tSabun ", "sivi sabun"],
+    ["İPEK", "ipek"],
+    ["ıpek", "ipek"],
+    ["i\u0307pek", "ipek"], // what "İpek".toLowerCase() leaves behind
+    ["I\u0307pek", "ipek"], // İ as two characters, the way macOS writes file names
+    ["Çiğ Köfte (250 gr)", "cig kofte (250 gr)"],
+    ["Hâlâ", "hala"],
+    ["ﬁstık", "fistik"],
+    ["Straße", "strasse"],
+    ["", ""],
+  ])("%s", (typed, key) => {
+    expect(searchKey(typed)).toBe(key);
+    expect(searchKey(key)).toBe(key);
+  });
+
+  it("finds part of a name", () => {
+    expect(searchKey("Işık Kliniği")).toContain(searchKey("KLİNİĞİ"));
+  });
+
+  it("dotted i written as two characters", () => {
+    expect(lower("I\u0307ZMI\u0307R")).toBe("izmir");
+    expect(upper("i\u0307zmi\u0307r")).toBe("İZMİR");
   });
 });

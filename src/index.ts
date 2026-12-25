@@ -1,6 +1,6 @@
 /** trkit: Turkish text utilities and Türkiye-specific validators. */
 
-export { asciify, compare, lower, slugify, title, upper } from "./text.js";
+export { asciify, compare, lower, searchKey, slugify, title, upper } from "./text.js";
 export {
   formatIban,
   formatPhone,

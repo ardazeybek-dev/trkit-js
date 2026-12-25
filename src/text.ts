@@ -32,12 +32,13 @@ function mapChars(text: string, map: Record<string, string>): string {
 
 /** Lower-case text using Turkish rules: `lower("IĞDIR") === "ığdır"`. */
 export function lower(text: string): string {
-  return mapChars(text, LOWER_MAP).toLowerCase();
+  // İ may be stored as two characters: I and a combining dot.
+  return mapChars(text.replace(/I\u0307/g, "İ"), LOWER_MAP).toLowerCase();
 }
 
 /** Upper-case text using Turkish rules: `upper("istanbul") === "İSTANBUL"`. */
 export function upper(text: string): string {
-  return mapChars(text, UPPER_MAP).toUpperCase();
+  return mapChars(text.replace(/i\u0307/g, "i"), UPPER_MAP).toUpperCase();
 }
 
 /**
@@ -65,6 +66,17 @@ export function asciify(text: string): string {
   return mapChars(text, ASCII_MAP)
     .normalize("NFKD")
     .replace(/\p{M}/gu, "");
+}
+
+/**
+ * Fold text so that different spellings of the same word compare equal: case,
+ * Turkish letters, accents and extra spaces are ignored. Build the key of the
+ * stored text and of what the user typed, then compare the two.
+ *
+ * `searchKey("Işık Kliniği").includes(searchKey("KLİNİĞİ")) === true`
+ */
+export function searchKey(text: string): string {
+  return asciify(lower(text)).toLowerCase().replace(/ß/g, "ss").trim().replace(/\s+/g, " ");
 }
 
 /**

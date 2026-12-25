@@ -88,7 +88,7 @@ actions and anything else that takes a Zod schema.
 ## Text
 
 ```ts
-import { upper, lower, title, asciify, slugify, compare } from "@ardazeybek-dev/trkit";
+import { upper, lower, title, asciify, slugify, searchKey, compare } from "@ardazeybek-dev/trkit";
 
 upper("istanbul");                  // "İSTANBUL"
 lower("IĞDIR");                     // "ığdır"
@@ -96,6 +96,12 @@ title("izmir kuş cenneti");         // "İzmir Kuş Cenneti"
 asciify("Çiğdem Şahin");            // "Cigdem Sahin"
 slugify("Çığır Açan Şeyler");       // "cigir-acan-seyler"
 ["şeker", "su", "çay", "cam"].sort(compare); // ["cam", "çay", "su", "şeker"]
+```
+
+A search box that finds "SIVI SABUN" whether the user types SIVI, sıvı or sivi:
+
+```ts
+products.filter((p) => searchKey(p.name).includes(searchKey(query)));
 ```
 
 `compare` sorts in Turkish alphabet order (c < ç, g < ğ, ı < i, o < ö,
@@ -123,7 +129,7 @@ npm run build      # tsup → dist/ (ESM + CommonJS + .d.ts)
 
 ```
 src/
-  text.ts      Turkish casing, asciify, slugify, compare
+  text.ts      Turkish casing, asciify, slugify, searchKey, compare
   validate.ts  TCKN, VKN, IBAN, phone
   plates.ts    province codes and plate numbers
   zod.ts       Zod schemas (the "./zod" entry point)

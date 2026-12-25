@@ -1,6 +1,6 @@
 {
   "name": "@ardazeybek-dev/trkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turkish text utilities and Türkiye validators for JavaScript: TCKN, VKN, IBAN, phone, licence plate, Turkish-aware upper/lower/slug/sort, plus ready Zod schemas",
   "keywords": [
     "turkish",
