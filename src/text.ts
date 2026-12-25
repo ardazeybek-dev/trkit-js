@@ -52,7 +52,8 @@ export function title(text: string): string {
     .split(/(\s+)/)
     .map((part) => {
       if (part === "" || /^\s+$/.test(part)) return part;
-      const [first = "", ...rest] = Array.from(part);
+      // İ may be stored as two characters: i or I and a combining dot.
+      const [first = "", ...rest] = Array.from(part.replace(/^[iI]\u0307/, "İ"));
       return upper(first) + lower(rest.join(""));
     })
     .join("");
@@ -100,7 +101,8 @@ export function slugify(text: string, separator = "-"): string {
 /**
  * Compare two strings the way a Turkish reader expects: ç after c, ğ after g,
  * ı before i, ö after o, ş after s, ü after u. Case is ignored first and used
- * only to break ties. Ready to pass to `Array.prototype.sort`.
+ * only to break ties. A letter with another accent sorts with its base letter,
+ * so "Hâkim" comes after "Hakan". Ready to pass to `Array.prototype.sort`.
  *
  * `["şeker", "su", "çay", "cam"].sort(compare)` gives
  * `["cam", "çay", "su", "şeker"]`.
@@ -118,8 +120,10 @@ Array.from("abcçdefgğhıijklmnoöpqrsştuüvwxyz").forEach((ch, i) => RANK.set
 
 function sortKey(text: string): string {
   let key = "";
-  for (const ch of lower(text)) {
-    const rank = RANK.get(ch);
+  // macOS file names store ş as s and a combining cedilla: join them first.
+  for (const ch of lower(text.normalize("NFC"))) {
+    // A letter outside the alphabet sorts with its base letter: â with a.
+    const rank = RANK.get(ch) ?? RANK.get(asciify(ch));
     // Letters are moved to a private range starting at U+2000 so they sort
     // in alphabet order and after digits, spaces and punctuation, which keep
     // their own code point.
